@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import football from "../assets/football-3d.png";
 import TacticalBoard from './TacticalBoard'
+import stadiumBg from "../assets/stadium-hero.jpg";
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -15,7 +16,7 @@ function LightRay({ x, angle, opacity }) {
         left: `${x}%`,
         width: '2px',
         height: '100%',
-        background: `linear-gradient(to bottom, rgba(212,175,55,${opacity}) 0%, transparent 70%)`,
+        background: 'linear-gradient(160deg, #0a1018 0%, #0F1419 40%, #111c24 100%)',
         transform: `rotate(${angle}deg)`,
         transformOrigin: 'top center',
       }}
@@ -144,7 +145,11 @@ export default function Hero() {
             gsap.set(rightPanelRef.current, { y: self.progress * 80, opacity: 1 - self.progress * 1.2 })
           }
           if (footballRef.current) {
-            gsap.set(footballRef.current, { y: self.progress * -30 })
+            gsap.set(footballRef.current,{
+    y:self.progress*-120,
+    scale:1+self.progress*1.8,
+    rotation:self.progress*25
+})
           }
         }
       })
@@ -158,12 +163,29 @@ export default function Hero() {
     const x = (e.clientX - window.innerWidth / 2) / 30;
     const y = (e.clientY - window.innerHeight / 2) / 30;
 
-    gsap.to(footballRef.current, {
-      x,
-      y,
-      duration: 1,
-      ease: "power3.out",
-    });
+    gsap.to(footballRef.current,{
+    x,
+    y,
+    duration:.8
+})
+
+gsap.to(headlineRef.current,{
+    x:x*.15,
+    y:y*.15,
+    duration:1
+})
+
+gsap.to(subRef.current,{
+    x:x*.1,
+    y:y*.1,
+    duration:1
+})
+
+gsap.to(rightPanelRef.current,{
+    x:x*.08,
+    y:y*.08,
+    duration:1
+});
   };
 
   window.addEventListener("mousemove", move);
@@ -177,6 +199,27 @@ export default function Hero() {
       id="hero"
       style={{ background: 'linear-gradient(160deg, #0a1018 0%, #0F1419 40%, #111c24 100%)' }}
     >
+      <img
+  ref={stadiumRef}
+  src={stadiumBg}
+  alt=""
+  className="absolute inset-0 w-full h-full object-cover"
+  style={{
+    opacity: 0.22,
+    filter: "brightness(.28) blur(4px)",
+    transform: "scale(1.08)",
+    zIndex: -3,
+  }}
+/>
+
+<div
+  className="absolute inset-0"
+  style={{
+    background:
+      "linear-gradient(to bottom, rgba(10,16,24,.82), rgba(15,20,25,.55), rgba(10,16,24,.88))",
+    zIndex: -2,
+  }}
+/>
       {/* ── STADIUM ATMOSPHERE ── */}
       <div ref={stadiumRef} className="absolute inset-0 pointer-events-none opacity-0">
         {/* Distant stadium floodlight beams */}
@@ -294,12 +337,13 @@ export default function Hero() {
             <div
               ref={footballRef}
               className="opacity-0 relative z-20 mb-6"
-              style={{ filter: 'drop-shadow(0 20px 60px rgba(0,0,0,0.7)) drop-shadow(0 0 30px rgba(0,161,157,0.12))' }}
+              style={{ filter: `drop-shadow(0 35px 90px rgba(0,0,0,.75))
+ drop-shadow(0 0 70px rgba(0,161,157,.35))` }}
             >
               <img
   src={football}
   alt="Football"
-  className="w-[300px] object-contain hero-ball"
+  className="w-[380px] lg:w-[430px] object-contain hero-ball"
 />
             </div>
 
