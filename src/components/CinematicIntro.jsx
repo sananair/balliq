@@ -192,193 +192,247 @@ function DashboardPreview({ visible }) {
   )
 }
 
-// ─── CHESS BOARD ─────────────────────────────────────────────────────────────
-function ChessBoard({ visible }) {
-  const boardRef = useRef(null)
 
-  useEffect(() => {
-    if (!visible || !boardRef.current) return
-    const pieces = boardRef.current.querySelectorAll('.chess-piece')
-    gsap.fromTo(pieces,
-      { opacity: 0, scale: 0, y: 20 },
-      { opacity: 1, scale: 1, y: 0, duration: 0.6, stagger: 0.05, ease: 'back.out(2)' }
-    )
-  }, [visible])
-
-  const SIZE = 8
-  const cells = []
-  for (let r = 0; r < SIZE; r++) {
-    for (let c = 0; c < SIZE; c++) {
-      const isDark = (r + c) % 2 === 1
-      cells.push({ r, c, isDark })
-    }
-  }
-
-  // Pieces: positions on a football-chess hybrid board
-  const pieces = [
-    // "Good" moves - teal glow
-    { r: 2, c: 3, type: 'good', label: '▲' },
-    { r: 3, c: 5, type: 'good', label: '▲' },
-    { r: 4, c: 2, type: 'good', label: '◆' },
-    // "Bad" moves - dim
-    { r: 1, c: 6, type: 'bad', label: '◆' },
-    { r: 5, c: 1, type: 'bad', label: '▲' },
-    // Neutral
-    { r: 3, c: 3, type: 'neutral', label: '■' },
-    { r: 5, c: 5, type: 'neutral', label: '■' },
-    { r: 2, c: 5, type: 'neutral', label: '●' },
-  ]
-
-  const CELL = 52
-
-  return (
-    <div
-      ref={boardRef}
-      className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none transition-opacity duration-1000"
-      style={{ opacity: visible ? 1 : 0 }}
-    >
-      {/* Label */}
-      <div style={{ marginBottom: '20px', textAlign: 'center' }}>
-        <div style={{ fontSize: '10px', color: '#00A19D', letterSpacing: '0.25em', textTransform: 'uppercase', fontFamily: 'monospace', marginBottom: '6px' }}>
-          Every position is a decision
-        </div>
-        <div style={{ fontSize: 'clamp(1.5rem,4vw,2.5rem)', fontWeight: '900', color: '#fff', letterSpacing: '-0.03em' }}>
-          Football is chess.
-        </div>
-      </div>
-
-      {/* Board */}
-      <div style={{ position: 'relative', display: 'inline-block' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${SIZE},${CELL}px)`, gridTemplateRows: `repeat(${SIZE},${CELL}px)`, border: '1px solid rgba(0,161,157,0.15)' }}>
-          {cells.map(({ r, c, isDark }) => (
-            <div key={`${r}${c}`} style={{
-              width: CELL, height: CELL,
-              background: isDark ? 'rgba(0,161,157,0.04)' : 'rgba(255,255,255,0.015)',
-              border: '1px solid rgba(0,161,157,0.06)',
-            }}/>
-          ))}
-        </div>
-        {/* Pieces */}
-        {pieces.map((p, i) => (
-          <div
-            key={i}
-            className="chess-piece"
-            style={{
-              position: 'absolute',
-              left: p.c * CELL + CELL/2,
-              top: p.r * CELL + CELL/2,
-              transform: 'translate(-50%,-50%)',
-              fontSize: '20px',
-              opacity: 0,
-              color: p.type === 'good' ? '#00A19D' : p.type === 'bad' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.3)',
-              textShadow: p.type === 'good' ? '0 0 20px rgba(0,161,157,0.6)' : 'none',
-              filter: p.type === 'bad' ? 'blur(0.5px)' : 'none',
-              transition: 'all 0.3s ease',
-            }}
-          >
-            {p.label}
-          </div>
-        ))}
-        {/* Pass lines between good pieces */}
-        <svg style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
-          width={SIZE * CELL} height={SIZE * CELL}>
-          <line x1={3*CELL+CELL/2} y1={2*CELL+CELL/2} x2={5*CELL+CELL/2} y2={3*CELL+CELL/2}
-            stroke="rgba(0,161,157,0.25)" strokeWidth="1" strokeDasharray="4 3"/>
-          <line x1={5*CELL+CELL/2} y1={3*CELL+CELL/2} x2={2*CELL+CELL/2} y2={4*CELL+CELL/2}
-            stroke="rgba(0,161,157,0.15)" strokeWidth="1" strokeDasharray="4 3"/>
-        </svg>
-      </div>
-    </div>
-  )
+// ─── POSITION INFO ────────────────────────────────────────────────────────────
+const POSITION_DATA = {
+  GK:  { name: 'Goalkeeper',               desc: 'Commands the box, organizes the defense, and launches attacks with distribution.',                    players: ['Lev Yashin', 'Gianluigi Buffon', 'Manuel Neuer', 'Peter Schmeichel'] },
+  RB:  { name: 'Right Back',               desc: 'Stops wingers and bombs forward to provide width and crossing threat down the right.',                 players: ['Cafu', 'Dani Alves', 'Trent Alexander-Arnold', 'Philipp Lahm'] },
+  CB:  { name: 'Centre Back',              desc: 'Wins aerial duels, reads danger early, and organizes the entire defensive structure.',                 players: ['Franz Beckenbauer', 'Alessandro Nesta', 'Virgil van Dijk', 'Franco Baresi'] },
+  LB:  { name: 'Left Back',               desc: 'Combines defensive solidity with overlapping runs to create overloads on the left flank.',             players: ['Paolo Maldini', 'Roberto Carlos', 'Andrew Robertson', 'Marcelo'] },
+  CM:  { name: 'Central Midfielder',       desc: 'Controls tempo, links defense to attack, and covers ground relentlessly across the pitch.',            players: ['Xavi Hernandez', 'Luka Modrić', 'Andrea Pirlo', 'Steven Gerrard'] },
+  CAM: { name: 'Attacking Midfielder',     desc: 'The number 10 — operates between the lines, unlocking defenses with vision, dribbling, and final-third creativity.', players: ['Zinedine Zidane', 'Ronaldinho', 'Juan Román Riquelme', 'Kevin De Bruyne'] },
+  CDM: { name: 'Defensive Midfielder',     desc: 'The pivot — shields the back four, intercepts attacks, and recycles possession calmly.',              players: ['Claude Makélélé', 'Sergio Busquets', "N'Golo Kanté", 'Casemiro'] },
+  RW:  { name: 'Right Winger',             desc: 'Uses pace and skill to isolate fullbacks, then crosses or cuts inside to finish.',                     players: ['Lionel Messi', 'Mohamed Salah', 'Gareth Bale', 'Arjen Robben'] },
+  ST:  { name: 'Striker',                  desc: 'Clinical finisher in the box. Holds up play, links midfield, and makes runs in behind.',               players: ['Ronaldo Nazário', 'Thierry Henry', 'Robert Lewandowski', 'Karim Benzema'] },
+  LW:  { name: 'Left Winger',              desc: 'Dribbles past fullbacks on the left, creating and scoring decisive chances.',                          players: ['Cristiano Ronaldo', 'Ronaldinho', 'Neymar Jr', 'Franck Ribéry'] },
 }
 
 // ─── TACTICAL LINES SCENE ─────────────────────────────────────────────────────
 function TacticalScene({ visible }) {
-  const svgRef = useRef(null)
+  const svgRef  = useRef(null)
+  const [hovered, setHovered] = useState(null)
+
+  const W = 600, H = 360
+  const STRIPES = 12
+
+  const players = [
+    { x: 0.08, y: 0.50, id: 'GK',  posKey: 'GK'  },
+    { x: 0.22, y: 0.18, id: 'RB',  posKey: 'RB'  },
+    { x: 0.22, y: 0.40, id: 'CB1', posKey: 'CB'  },
+    { x: 0.22, y: 0.60, id: 'CB2', posKey: 'CB'  },
+    { x: 0.22, y: 0.82, id: 'LB',  posKey: 'LB'  },
+    { x: 0.42, y: 0.50, id: 'CDM', posKey: 'CDM' },
+    { x: 0.44, y: 0.72, id: 'CM',  posKey: 'CM'  },
+    { x: 0.56, y: 0.32, id: 'CAM', posKey: 'CAM' },
+    { x: 0.68, y: 0.85, id: 'RW',  posKey: 'RW'  },
+    { x: 0.72, y: 0.50, id: 'ST',  posKey: 'ST'  },
+    { x: 0.68, y: 0.15, id: 'LW',  posKey: 'LW'  },
+  ]
+
+  const label = (p) => {
+    return p.id.replace(/\d$/, '')
+  }
 
   useEffect(() => {
     if (!visible || !svgRef.current) return
-    const lines = svgRef.current.querySelectorAll('.t-line')
     const dots = svgRef.current.querySelectorAll('.t-dot')
-    gsap.fromTo(lines,
-      { strokeDashoffset: 400 },
-      { strokeDashoffset: 0, duration: 0.8, stagger: 0.12, ease: 'power2.inOut' }
-    )
     gsap.fromTo(dots,
       { opacity: 0, scale: 0 },
-      { opacity: 1, scale: 1, duration: 0.5, stagger: 0.08, ease: 'back.out(2)', delay: 0.5 }
+      { opacity: 1, scale: 1, duration: 0.5, stagger: 0.07, ease: 'back.out(2)', delay: 0.3 }
     )
   }, [visible])
 
-  const W = 600, H = 340
-  // 4-3-3
-  const players = [
-    { x: 0.08, y: 0.50, id: 'GK' },
-    { x: 0.22, y: 0.18, id: 'RB' }, { x: 0.22, y: 0.40, id: 'CB1' },
-    { x: 0.22, y: 0.60, id: 'CB2' }, { x: 0.22, y: 0.82, id: 'LB' },
-    { x: 0.44, y: 0.28, id: 'CM1' }, { x: 0.42, y: 0.50, id: 'CDM' },
-    { x: 0.44, y: 0.72, id: 'CM2' },
-    { x: 0.68, y: 0.15, id: 'RW' }, { x: 0.72, y: 0.50, id: 'ST' },
-    { x: 0.68, y: 0.85, id: 'LW' },
-  ]
-  const passes = [
-    ['GK','CB1'], ['CB1','CDM'], ['CDM','CM1'], ['CM1','ST'], ['ST','RW']
-  ]
-  const get = (id) => { const p = players.find(p => p.id === id); return p ? [p.x*W, p.y*H] : null }
+  // Smart tooltip positioning — flip so it never overflows the pitch card
+  const tooltipPos = (p) => {
+    const isRight  = p.x > 0.55
+    const isBottom = p.y > 0.70
+    return {
+      position: 'absolute',
+      ...(isRight
+        ? { right: `${(1 - p.x) * 100}%`, left: 'auto' }
+        : { left: `${p.x * 100}%`,         right: 'auto' }),
+      ...(isBottom
+        ? { bottom: `${(1 - p.y) * 100 + 1}%`, top: 'auto' }
+        : { top: `${p.y * 100}%`,               bottom: 'auto' }),
+      transform: isRight
+        ? (isBottom ? 'translate(-14px,-100%)' : 'translate(-14px,-50%)')
+        : (isBottom ? 'translate(14px,-100%)'  : 'translate(14px,-50%)'),
+      zIndex: 70,
+      pointerEvents: 'none',
+    }
+  }
 
   return (
     <div
-      className="absolute inset-0 flex items-center justify-center pointer-events-none transition-opacity duration-700"
+      className="absolute inset-0 flex items-center justify-center transition-opacity duration-700"
       style={{ opacity: visible ? 1 : 0 }}
     >
-      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} style={{ width: '80vw', maxWidth: '640px', maxHeight: '60vh' }}>
-        {/* Pitch */}
-        <rect x="10" y="10" width={W-20} height={H-20} stroke="rgba(0,161,157,0.12)" strokeWidth="1" fill="none" rx="2"/>
-        <line x1={W/2} y1="10" x2={W/2} y2={H-10} stroke="rgba(0,161,157,0.08)" strokeWidth="0.8"/>
-        <circle cx={W/2} cy={H/2} r="50" stroke="rgba(0,161,157,0.08)" strokeWidth="0.8" fill="none"/>
-        <rect x="10" y={H*0.27} width="90" height={H*0.46} stroke="rgba(0,161,157,0.1)" strokeWidth="0.8" fill="none"/>
-        <rect x={W-100} y={H*0.27} width="90" height={H*0.46} stroke="rgba(0,161,157,0.1)" strokeWidth="0.8" fill="none"/>
-        {/* Pass lines */}
-        {passes.map(([a, b], i) => {
-          const pa = get(a), pb = get(b)
-          if (!pa || !pb) return null
-          const len = Math.hypot(pb[0]-pa[0], pb[1]-pa[1])
+      {/* Wrapper gives us a coordinate space for the tooltip */}
+      <div style={{ position: 'relative', width: '80vw', maxWidth: '680px' }}>
+        <svg
+          ref={svgRef}
+          viewBox={`0 0 ${W} ${H}`}
+          style={{ width: '100%', display: 'block', borderRadius: '6px', overflow: 'hidden' }}
+        >
+          {/* ── GREEN PITCH ── */}
+          <rect x="0" y="0" width={W} height={H} fill="#0c2b18" />
+
+          {/* Alternating grass stripes */}
+          {Array.from({ length: STRIPES }, (_, i) => (
+            <rect key={i} x={0} y={i * (H / STRIPES)} width={W} height={H / STRIPES}
+              fill={i % 2 === 0 ? 'rgba(255,255,255,0.022)' : 'transparent'} />
+          ))}
+
+          {/* ── WHITE PITCH MARKINGS ── */}
+          {/* Outer boundary */}
+          <rect x="16" y="12" width={W - 32} height={H - 24}
+            stroke="rgba(255,255,255,0.6)" strokeWidth="1.4" fill="none" rx="1" />
+
+          {/* Halfway line */}
+          <line x1={W/2} y1="12" x2={W/2} y2={H-12}
+            stroke="rgba(255,255,255,0.45)" strokeWidth="1.1" />
+
+          {/* Centre circle + spot */}
+          <circle cx={W/2} cy={H/2} r={H * 0.195}
+            stroke="rgba(255,255,255,0.42)" strokeWidth="1.1" fill="none" />
+          <circle cx={W/2} cy={H/2} r="3.5" fill="rgba(255,255,255,0.6)" />
+
+          {/* Left penalty area */}
+          <rect x="16" y={H*0.235} width={W*0.148} height={H*0.53}
+            stroke="rgba(255,255,255,0.45)" strokeWidth="1.1" fill="none" />
+          {/* Left 6-yard */}
+          <rect x="16" y={H*0.355} width={W*0.062} height={H*0.29}
+            stroke="rgba(255,255,255,0.3)" strokeWidth="0.9" fill="none" />
+          {/* Left goal */}
+          <rect x="0" y={H*0.395} width="16" height={H*0.21}
+            stroke="rgba(255,255,255,0.5)" strokeWidth="1.3" fill="rgba(255,255,255,0.04)" />
+          {/* Left penalty spot */}
+          <circle cx={W*0.175} cy={H/2} r="2.8" fill="rgba(255,255,255,0.55)" />
+          {/* Left penalty arc */}
+          <path d={`M ${W*0.148+16} ${H/2-H*0.17} A ${H*0.19} ${H*0.19} 0 0 1 ${W*0.148+16} ${H/2+H*0.17}`}
+            stroke="rgba(255,255,255,0.3)" strokeWidth="1" fill="none" />
+
+          {/* Right penalty area */}
+          <rect x={W-16-W*0.148} y={H*0.235} width={W*0.148} height={H*0.53}
+            stroke="rgba(255,255,255,0.45)" strokeWidth="1.1" fill="none" />
+          {/* Right 6-yard */}
+          <rect x={W-16-W*0.062} y={H*0.355} width={W*0.062} height={H*0.29}
+            stroke="rgba(255,255,255,0.3)" strokeWidth="0.9" fill="none" />
+          {/* Right goal */}
+          <rect x={W-16} y={H*0.395} width="16" height={H*0.21}
+            stroke="rgba(255,255,255,0.5)" strokeWidth="1.3" fill="rgba(255,255,255,0.04)" />
+          {/* Right penalty spot */}
+          <circle cx={W-W*0.175} cy={H/2} r="2.8" fill="rgba(255,255,255,0.55)" />
+          {/* Right penalty arc */}
+          <path d={`M ${W-16-W*0.148} ${H/2-H*0.17} A ${H*0.19} ${H*0.19} 0 0 0 ${W-16-W*0.148} ${H/2+H*0.17}`}
+            stroke="rgba(255,255,255,0.3)" strokeWidth="1" fill="none" />
+
+          {/* Corner arcs */}
+          <path d={`M 16 26 A 12 12 0 0 1 28 12`}         stroke="rgba(255,255,255,0.3)" strokeWidth="1" fill="none" />
+          <path d={`M 16 ${H-26} A 12 12 0 0 0 28 ${H-12}`}    stroke="rgba(255,255,255,0.3)" strokeWidth="1" fill="none" />
+          <path d={`M ${W-16} 26 A 12 12 0 0 0 ${W-28} 12`}    stroke="rgba(255,255,255,0.3)" strokeWidth="1" fill="none" />
+          <path d={`M ${W-16} ${H-26} A 12 12 0 0 1 ${W-28} ${H-12}`} stroke="rgba(255,255,255,0.3)" strokeWidth="1" fill="none" />
+
+          {/* ── PLAYERS ── */}
+          {players.map((p, i) => {
+            const isHov = hovered?.id === p.id
+            const cx = p.x * W, cy = p.y * H
+            return (
+              <g
+                key={i}
+                className="t-dot"
+                style={{ opacity: 0, cursor: 'pointer' }}
+                onMouseEnter={() => setHovered(p)}
+                onMouseLeave={() => setHovered(null)}
+              >
+                {/* Hover halo */}
+                {isHov && (
+                  <circle cx={cx} cy={cy} r="22"
+                    fill="rgba(0,161,157,0.12)"
+                    stroke="rgba(0,200,190,0.35)" strokeWidth="1.2" strokeDasharray="4 3" />
+                )}
+                {/* Main dot */}
+                <circle cx={cx} cy={cy} r="14"
+                  fill={isHov ? 'rgba(0,161,157,0.35)' : 'rgba(0,161,157,0.14)'}
+                  stroke={isHov ? '#00d4cf' : 'rgba(0,161,157,0.65)'}
+                  strokeWidth={isHov ? 2.2 : 1.5} />
+                {/* Label */}
+                <text x={cx} y={cy + 1} textAnchor="middle" dominantBaseline="middle"
+                  fill={isHov ? '#fff' : 'rgba(0,220,210,0.95)'}
+                  fontSize="8" fontWeight="800" fontFamily="monospace">
+                  {label(p)}
+                </text>
+              </g>
+            )
+          })}
+
+
+          {/* Formation badge */}
+          <text x="20" y={H - 10}
+            fill="rgba(255,255,255,0.25)" fontSize="9"
+            fontFamily="monospace" letterSpacing="0.1em">
+            4–3–3 · HIGH PRESS
+          </text>
+        </svg>
+
+        {/* ── HOVER TOOLTIP ── */}
+        {hovered && POSITION_DATA[hovered.posKey] && (() => {
+          const info = POSITION_DATA[hovered.posKey]
           return (
-            <line key={i} className="t-line"
-              x1={pa[0]} y1={pa[1]} x2={pb[0]} y2={pb[1]}
-              stroke="rgba(0,161,157,0.45)" strokeWidth="1.2"
-              strokeDasharray={`${len} ${len}`} strokeDashoffset={len}/>
+            <div style={tooltipPos(hovered)}>
+              <div style={{
+                background: 'rgba(6,12,18,0.97)',
+                border: '1px solid rgba(0,161,157,0.45)',
+                borderRadius: '5px',
+                padding: '13px 15px',
+                width: '210px',
+                backdropFilter: 'blur(20px)',
+                boxShadow: '0 16px 48px rgba(0,0,0,0.75), 0 0 0 1px rgba(0,161,157,0.06)',
+              }}>
+                {/* Abbrev */}
+                <div style={{ fontSize: '8px', color: '#00A19D', letterSpacing: '0.2em', textTransform: 'uppercase', fontFamily: 'monospace', marginBottom: '4px' }}>
+                  {hovered.posKey}
+                </div>
+                {/* Name */}
+                <div style={{ fontSize: '15px', fontWeight: '800', color: '#fff', marginBottom: '7px', lineHeight: 1.15, fontFamily: 'Inter, system-ui, sans-serif' }}>
+                  {info.name}
+                </div>
+                {/* Desc */}
+                <p style={{ fontSize: '11.5px', color: '#8fa0ae', lineHeight: 1.6, marginBottom: '11px', fontFamily: 'Inter, system-ui, sans-serif' }}>
+                  {info.desc}
+                </p>
+                {/* Players */}
+                <div style={{ borderTop: '1px solid rgba(255,255,255,0.07)', paddingTop: '10px' }}>
+                  <div style={{ fontSize: '8px', color: '#3d5566', letterSpacing: '0.14em', textTransform: 'uppercase', fontFamily: 'monospace', marginBottom: '8px' }}>
+                    Icons of the role
+                  </div>
+                  {info.players.map((name, i) => (
+                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: i < 3 ? '5px' : 0 }}>
+                      <div style={{ width: '4px', height: '4px', borderRadius: '50%', background: '#00A19D', flexShrink: 0, boxShadow: '0 0 7px rgba(0,161,157,0.7)' }} />
+                      <span style={{ fontSize: '11.5px', color: '#c5d5e0', fontWeight: '500', fontFamily: 'Inter, system-ui, sans-serif' }}>{name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           )
-        })}
-        {/* Players */}
-        {players.map((p, i) => (
-          <g key={i} className="t-dot" style={{ opacity: 0 }}>
-            <circle cx={p.x*W} cy={p.y*H} r="12"
-              fill="rgba(0,161,157,0.1)" stroke="rgba(0,161,157,0.5)" strokeWidth="1.2"/>
-            <text x={p.x*W} y={p.y*H+1} textAnchor="middle" dominantBaseline="middle"
-              fill="rgba(0,161,157,0.85)" fontSize="6" fontWeight="700" fontFamily="monospace">
-              {p.id}
-            </text>
-          </g>
-        ))}
-        {/* Ball dot */}
-        <circle cx={get('RW')?.[0] || 408} cy={get('RW')?.[1] || 51} r="6"
-          fill="#fff" opacity="0.7"/>
-      </svg>
+        })()}
+      </div>
     </div>
   )
 }
 
 // ─── MAIN CINEMATIC INTRO ─────────────────────────────────────────────────────
 export default function CinematicIntro({ onEnterSite }) {
-  const wrapRef       = useRef(null)
-  const ballWrapRef   = useRef(null)
-  const spotRef       = useRef(null)
-  const line1Ref      = useRef(null)
-  const line2Ref      = useRef(null)
+  const wrapRef         = useRef(null)
+  const ballWrapRef     = useRef(null)
+  const spotRef         = useRef(null)
+  const line1Ref        = useRef(null)
+  const line2Ref        = useRef(null)
+  const openSectionRef  = useRef(null)
+  const flashRef        = useRef(null)
   const scroll1Ref    = useRef(null)
   const scroll2Ref    = useRef(null)
-  const scroll3Ref    = useRef(null)
   const scroll4Ref    = useRef(null)
   const scroll5Ref    = useRef(null)
   const ballContRef   = useRef(null)  // absolute positioned ball in scroll space
@@ -392,7 +446,6 @@ export default function CinematicIntro({ onEnterSite }) {
 
   const [particleTrigger, setParticleTrigger]   = useState(false)
   const [showDashboard,   setShowDashboard]      = useState(false)
-  const [showChess,       setShowChess]          = useState(false)
   const [showTactical,    setShowTactical]       = useState(false)
   const [ballVisible,     setBallVisible]        = useState(true)
   const [done,            setDone]               = useState(false)
@@ -471,54 +524,50 @@ export default function CinematicIntro({ onEnterSite }) {
       }
       window.addEventListener('scroll', onFirstScroll, { passive: true })
 
-      // ── OPENING: spotlight + ball appear ──────────────────────────────
-      const openTL = gsap.timeline({ delay: 0.3 })
+      // ── OPENING: spotlight + ball appear (load animation) ────────────
+      const openTL = gsap.timeline({ delay: 0.2 })
 
-      // Spotlight brightens
       openTL.fromTo(spotRef.current,
         { opacity: 0 },
-        { opacity: 1, duration: 2.5, ease: 'power2.inOut' }
+        { opacity: 1, duration: 1.8, ease: 'power2.inOut' }
       )
-      // Ball materialises
-      openTL.fromTo(
-  ballWrapRef.current,
-  {
-    opacity: 0,
-    scale: 0.3,
-    y: 30,
-  },
-  {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    duration: 2,
-    ease: "expo.out",
-  },
-  "-=1.5"
-)
-      // Slow float — separate tween after enter
+      openTL.fromTo(ballWrapRef.current,
+        { opacity: 0, scale: 0.3, y: 30 },
+        { opacity: 1, scale: 1, y: 0, duration: 1.5, ease: 'expo.out' },
+        '-=1.3'
+      )
       openTL.call(() => {
         gsap.to(ballWrapRef.current, {
-    rotation:360,
-    duration:25,
-    repeat:-1,
-    ease:"none"
-})
-      }, [], '+=0.2')
+          rotation: 360, duration: 25, repeat: -1, ease: 'none'
+        })
+      }, [], '+=0.1')
 
-      // Line 1 appears
-      openTL.fromTo(line1Ref.current,
-        { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, duration: 1, ease: 'power3.out' },
-        '+=1.2'
+      // ── SCROLL-DRIVEN OPENING: expand → text → hand off to tactical ──
+      const introScrollTL = gsap.timeline({ paused: true })
+
+      // Ball grows as you scroll
+      introScrollTL.to(ballWrapRef.current,
+        { scale: 3.5, ease: 'power1.inOut', duration: 0.55 }, 0
       )
 
-      // Pause, then line 2
-      openTL.fromTo(line2Ref.current,
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out' },
-        '+=1.6'
+      // Text fades in while ball is mid-grow
+      introScrollTL.fromTo(line1Ref.current,
+        { opacity: 0, y: 32 },
+        { opacity: 1, y: 0, ease: 'power2.out', duration: 0.20 }, 0.28
       )
+      introScrollTL.fromTo(line2Ref.current,
+        { opacity: 0, y: 28 },
+        { opacity: 1, y: 0, ease: 'power2.out', duration: 0.20 }, 0.42
+      )
+
+      ScrollTrigger.create({
+        trigger: openSectionRef.current,
+        start: 'top top',
+        end: '+=180%',
+        pin: true,
+        scrub: 1.2,
+        animation: introScrollTL,
+      })
 
 
       // ── SCROLL-DRIVEN SCENES ──────────────────────────────────────────
@@ -534,21 +583,6 @@ export default function CinematicIntro({ onEnterSite }) {
         scrub: 0.8,
         onEnter: () => setShowTactical(true),
         onLeaveBack: () => setShowTactical(false),
-        onUpdate: (self) => {
-  const p = self.progress;
-
-  gsap.to(ballWrapRef.current, {
-    scale: 1 + p * 3,   // 1x → 4x
-    duration: 0.1,
-    ease: "none",
-  });
-
-  gsap.to(ballWrapRef.current, {
-    y: -p * 300,
-    duration: 0.1,
-    ease: "none",
-  });
-}
       })
 
       // Scene 2 — explosion + particles → dashboard
@@ -569,18 +603,7 @@ export default function CinematicIntro({ onEnterSite }) {
         }
       })
 
-      // Scene 3 — chess board
-      ScrollTrigger.create({
-        trigger: scroll3Ref.current,
-        start: 'top top',
-        end: 'bottom top',
-        pin: true,
-        pinSpacing: false,
-        onEnter: () => { setShowDashboard(false); setShowChess(true) },
-        onLeaveBack: () => { setShowChess(false); setShowDashboard(true) }
-      })
-
-      // Scene 4 — minimal quote
+      // Scene 3 — minimal quote
       ScrollTrigger.create({
         trigger: scroll4Ref.current,
         start: 'top top',
@@ -588,7 +611,7 @@ export default function CinematicIntro({ onEnterSite }) {
         pin: true,
         pinSpacing: false,
         scrub: 0.6,
-        onEnter: () => setShowChess(false),
+        onEnter: () => setShowDashboard(false),
         onUpdate: (self) => {
           if (headlineS4Ref.current) {
             const p = self.progress
@@ -599,19 +622,31 @@ export default function CinematicIntro({ onEnterSite }) {
         }
       })
 
-      // Scene 5 — CTA
+      // Scene 4 — CTA (pinSpacing left on so the last section has scroll room)
       ScrollTrigger.create({
         trigger: scroll5Ref.current,
         start: 'top top',
-        end: 'bottom top',
+        end: '+=100%',
         pin: true,
-        pinSpacing: false,
+        invalidateOnRefresh: true,
         onEnter: () => {
-          gsap.fromTo(ctaRef.current?.querySelectorAll('.cta-item') || [],
-            { opacity: 0, y: 40 },
-            { opacity: 1, y: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out' }
-          )
-        }
+          const items = ctaRef.current?.querySelectorAll('.cta-item')
+          if (items?.length) {
+            gsap.fromTo(items,
+              { opacity: 0, y: 40 },
+              { opacity: 1, y: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out', overwrite: true }
+            )
+          }
+        },
+        onEnterBack: () => {
+          const items = ctaRef.current?.querySelectorAll('.cta-item')
+          if (items?.length) {
+            gsap.fromTo(items,
+              { opacity: 0, y: 40 },
+              { opacity: 1, y: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out', overwrite: true }
+            )
+          }
+        },
       })
 
     }, wrapRef)
@@ -629,9 +664,9 @@ export default function CinematicIntro({ onEnterSite }) {
         backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")`
       }}/>
 
-      {/* ── OPENING SCENE (100vh, not pinned — scrolls away) ───────────── */}
-      <section style={{
-        position: 'relative', height: '100vh', background: "hidden",
+      {/* ── OPENING SCENE (pinned, scroll-driven) ──────────────────────── */}
+      <section ref={openSectionRef} style={{
+        position: 'relative', height: '100vh',
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
         overflow: 'hidden',
       }}>
@@ -728,15 +763,6 @@ export default function CinematicIntro({ onEnterSite }) {
           </div>
         </div>
 
-        {/* Scroll cue */}
-        <div style={{
-          position: 'absolute', bottom: '32px', left: '50%', transform: 'translateX(-50%)',
-          display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', opacity: 0.3,
-          animation: 'float 3s ease-in-out infinite'
-        }}>
-          <div style={{ width: '1px', height: '40px', background: 'linear-gradient(to bottom, transparent, #536877)' }}/>
-          <span style={{ fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#536877', fontFamily: 'monospace' }}>scroll</span>
-        </div>
       </section>
 
       {/* ── SCENE 1: Tactical board ─────────────────────────────────────── */}
@@ -801,12 +827,7 @@ export default function CinematicIntro({ onEnterSite }) {
         )}
       </section>
 
-      {/* ── SCENE 3: Chess board ─────────────────────────────────────────── */}
-      <section ref={scroll3Ref} style={{ height: '100vh', position: 'relative', background: '#000', overflow: 'hidden' }}>
-        <ChessBoard visible={showChess}/>
-      </section>
-
-      {/* ── SCENE 4: Minimal quote ───────────────────────────────────────── */}
+      {/* ── SCENE 3: Minimal quote ───────────────────────────────────────── */}
       <section ref={scroll4Ref} style={{ height: '100vh', position: 'relative', background: '#000', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div ref={headlineS4Ref} style={{ textAlign: 'center', maxWidth: '700px', padding: '0 24px', opacity: 0 }}>
           <p style={{
@@ -956,6 +977,44 @@ export default function CinematicIntro({ onEnterSite }) {
       >
         Skip intro
       </button>
+
+      {/* ── SCROLL CHEVRON — fixed, visible on every scene ─────────────── */}
+      <div style={{
+        position: 'fixed',
+        bottom: '28px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: '2px',
+        zIndex: 9998,
+        pointerEvents: 'none',
+        userSelect: 'none',
+      }}>
+        <span style={{
+          fontSize: '8px',
+          letterSpacing: '0.22em',
+          textTransform: 'uppercase',
+          color: 'rgba(255,255,255,0.35)',
+          fontFamily: 'monospace',
+          marginBottom: '6px',
+        }}>
+          scroll to view
+        </span>
+        {/* First chevron */}
+        <svg width="22" height="13" viewBox="0 0 22 13" fill="none"
+          style={{ animation: 'chevron-bounce 1.6s ease-in-out infinite' }}>
+          <path d="M2 2L11 11L20 2" stroke="rgba(255,255,255,0.55)"
+            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+        {/* Second chevron — offset for stacked effect */}
+        <svg width="22" height="13" viewBox="0 0 22 13" fill="none"
+          style={{ animation: 'chevron-bounce2 1.6s ease-in-out infinite', animationDelay: '0.18s', marginTop: '-4px' }}>
+          <path d="M2 2L11 11L20 2" stroke="rgba(255,255,255,0.25)"
+            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </div>
     </div>
   )
 }

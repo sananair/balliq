@@ -3,8 +3,6 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import HeatmapViz from './HeatmapViz'
 
-gsap.registerPlugin(ScrollTrigger)
-
 // Formation mini-diagram icon
 function FormationIcon({ color }) {
   return (
@@ -205,11 +203,11 @@ export default function Intelligence() {
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: headingRef.current,
-        start: 'top 80%',
+        start: 'top 90%',
         onEnter: () => {
           gsap.fromTo(headingRef.current.querySelectorAll('.anim-in'),
-            { opacity: 0, y: 40 },
-            { opacity: 1, y: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out' }
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, ease: 'power4.out' }
           )
         },
         once: true
@@ -217,11 +215,11 @@ export default function Intelligence() {
 
       ScrollTrigger.create({
         trigger: sectionRef.current,
-        start: 'top 60%',
+        start: 'top 85%',
         onEnter: () => {
           gsap.fromTo(cardsRef.current.filter(Boolean),
-            { opacity: 0, y: 50, scale: 0.96 },
-            { opacity: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.09, ease: 'power3.out' }
+            { opacity: 0, y: 24, scale: 0.97 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.35, stagger: 0.04, ease: 'power4.out' }
           )
         },
         once: true

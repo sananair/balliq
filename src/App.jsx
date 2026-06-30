@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import CinematicIntro from './components/CinematicIntro'
 import Cursor from './components/Cursor'
 import NoiseOverlay from './components/NoiseOverlay'
+import FootballDoodles from './components/FootballDoodles'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
 import Intelligence from './components/Intelligence'
@@ -22,7 +23,6 @@ export default function App() {
   const [introDone, setIntroDone] = useState(false)
 
   const handleEnterSite = () => {
-    // Smooth transition: fade in the main site
     setIntroDone(true)
     setTimeout(() => {
       window.scrollTo({ top: 0, behavior: 'instant' })
@@ -34,10 +34,21 @@ export default function App() {
     if (window.location.search.includes('skip')) setIntroDone(true)
   }, [])
 
+  // Recalculate all ScrollTrigger positions after the main site becomes visible.
+  // Without this, GSAP caches stale offsets from when the content was display:none,
+  // causing onEnter callbacks to never fire or fire too late.
+  useEffect(() => {
+    if (!introDone) return
+    requestAnimationFrame(() => {
+      ScrollTrigger.refresh()
+    })
+  }, [introDone])
+
   return (
     <>
       <Cursor />
       <NoiseOverlay />
+      <FootballDoodles />
 
       {/* Cinematic intro — occupies scroll space while active */}
       {!introDone && (

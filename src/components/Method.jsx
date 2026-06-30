@@ -2,8 +2,6 @@ import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-gsap.registerPlugin(ScrollTrigger)
-
 const steps = [
   {
     step: 'I',
@@ -153,24 +151,24 @@ export default function Method() {
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: headingRef.current,
-        start: 'top 80%',
+        start: 'top 90%',
         onEnter: () => {
           gsap.fromTo(headingRef.current.querySelectorAll('.anim'),
-            { opacity: 0, y: 40 },
-            { opacity: 1, y: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out' }
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, ease: 'power4.out' }
           )
         },
         once: true
       })
 
-      stepsRef.current.filter(Boolean).forEach((step, i) => {
+      stepsRef.current.filter(Boolean).forEach((step) => {
         ScrollTrigger.create({
           trigger: step,
-          start: 'top 80%',
+          start: 'top 90%',
           onEnter: () => {
             gsap.fromTo(step,
-              { opacity: 0, x: -40 },
-              { opacity: 1, x: 0, duration: 0.8, delay: i * 0.05, ease: 'power3.out' }
+              { opacity: 0, y: 20 },
+              { opacity: 1, y: 0, duration: 0.35, ease: 'power4.out' }
             )
           },
           once: true

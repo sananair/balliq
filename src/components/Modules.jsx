@@ -3,8 +3,6 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import FormationCard from './FormationCard'
 
-gsap.registerPlugin(ScrollTrigger)
-
 const modules = [
   {
     id: 'M01',
@@ -149,11 +147,11 @@ export default function Modules() {
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: headingRef.current,
-        start: 'top 80%',
+        start: 'top 90%',
         onEnter: () => {
           gsap.fromTo(headingRef.current.querySelectorAll('.anim'),
-            { opacity: 0, y: 40 },
-            { opacity: 1, y: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out' }
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, ease: 'power4.out' }
           )
         },
         once: true
@@ -161,11 +159,11 @@ export default function Modules() {
 
       ScrollTrigger.create({
         trigger: gridRef.current,
-        start: 'top 75%',
+        start: 'top 88%',
         onEnter: () => {
           gsap.fromTo(gridRef.current.querySelectorAll('[data-card]'),
-            { opacity: 0, y: 40 },
-            { opacity: 1, y: 0, duration: 0.7, stagger: 0.1, ease: 'power3.out' }
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, duration: 0.35, stagger: 0.04, ease: 'power4.out' }
           )
         },
         once: true

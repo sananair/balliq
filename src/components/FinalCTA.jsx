@@ -4,8 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import PitchField from './PitchField'
 import Football from "../assets/football-3d.png";
 
-gsap.registerPlugin(ScrollTrigger)
-
 export default function FinalCTA() {
   const sectionRef = useRef(null)
   const contentRef = useRef(null)
@@ -16,11 +14,11 @@ export default function FinalCTA() {
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: contentRef.current,
-        start: 'top 75%',
+        start: 'top 90%',
         onEnter: () => {
           gsap.fromTo(contentRef.current.querySelectorAll('.anim'),
-            { opacity: 0, y: 50 },
-            { opacity: 1, y: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out' }
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, ease: 'power4.out' }
           )
         },
         once: true
@@ -28,24 +26,23 @@ export default function FinalCTA() {
 
       ScrollTrigger.create({
         trigger: sectionRef.current,
-        start: 'top 80%',
+        start: 'top 88%',
         onEnter: () => {
           gsap.fromTo(pitchRef.current,
-            { opacity: 0, scale: 0.94 },
-            { opacity: 1, scale: 1, duration: 2, ease: 'power2.out' }
+            { opacity: 0, scale: 0.96 },
+            { opacity: 1, scale: 1, duration: 1, ease: 'power2.out' }
           )
           gsap.fromTo(ballRef.current,
-            { opacity: 0, y: 30 },
-            { opacity: 1, y: 0, duration: 1.2, ease: 'back.out(1.5)', delay: 0.4 }
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, duration: 0.5, ease: 'back.out(1.5)', delay: 0.1 }
           )
-          // Float ball
           gsap.to(ballRef.current, {
             y: -12, duration: 3, ease: 'sine.inOut',
-            yoyo: true, repeat: -1, delay: 1.5
+            yoyo: true, repeat: -1, delay: 0.6
           })
           gsap.to(ballRef.current, {
             rotation: 20, duration: 9, ease: 'sine.inOut',
-            yoyo: true, repeat: -1, delay: 1.5
+            yoyo: true, repeat: -1, delay: 0.6
           })
         },
         once: true

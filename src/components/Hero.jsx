@@ -5,8 +5,6 @@ import football from "../assets/football-3d.png";
 import TacticalBoard from './TacticalBoard'
 import stadiumBg from "../assets/stadium-hero.jpg";
 
-gsap.registerPlugin(ScrollTrigger)
-
 // Stadium light ray
 function LightRay({ x, angle, opacity }) {
   return (
@@ -139,7 +137,7 @@ export default function Hero() {
         trigger: containerRef.current,
         start: 'top top',
         end: 'bottom top',
-        scrub: 1.5,
+        scrub: 0.6,
         onUpdate: (self) => {
           if (rightPanelRef.current) {
             gsap.set(rightPanelRef.current, { y: self.progress * 80, opacity: 1 - self.progress * 1.2 })
