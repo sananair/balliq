@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-serif: "Playfair Display", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-brand-teal: #00F5FF;
+  --color-brand-charcoal: #121212;
+  --color-brand-darkgrey: #1a1a1a;
+  --color-brand-grey: #2a2a2a;
+}
+
+@layer base {
+  body {
+    background-color: #050505;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+}
+
+/* Custom transitions and glow styles */
+.teal-glow {
+  text-shadow: 0 0 15px rgba(0, 245, 255, 0.45);
+}
+
+.box-teal-glow {
+  box-shadow: 0 0 20px rgba(0, 245, 255, 0.2);
+}
+
+.box-teal-glow-strong {
+  box-shadow: 0 0 30px rgba(0, 245, 255, 0.4);
+}
+
+/* Elegant Dark Custom Theme rules */
+.ball-gradient {
+  background: radial-gradient(circle at 35% 35%, #555 0%, #111 60%, #000 100%);
+}
+
+.tactical-line {
+  border-style: dashed;
+  border-width: 1px;
+  border-color: #00F5FF;
+  opacity: 0.4;
+}
+
+.spotlight {
+  background: radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, transparent 70%);
+}
+
+/* Hide scrollbar but keep functionality */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+

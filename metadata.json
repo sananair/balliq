@@ -1,0 +1,6 @@
+{
+  "name": "BallIQ",
+  "description": "An interactive cinematic platform that teaches football to complete beginners through beautiful visual storytelling, tactical animations, and interactive museum-quality presentations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
